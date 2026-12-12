@@ -59,7 +59,7 @@ Ejecutado el 2026-12-12 en la máquina de desarrollo:
 1. Crear **2 proyectos de Supabase** (DEV/TEST y PROD) y aplicar la migración (README, sección «Configurar Supabase»).
 2. Crear una cuenta en **Brevo**, verificar un remitente y configurar el SMTP en Supabase.
 3. Crear `.env.local` (copiando `.env.example`) con las claves del proyecto **DEV/TEST**. **No compartir las claves en el chat.**
-4. Decidir si el repositorio de GitHub será **público o privado**.
+4. ~~Decidir la visibilidad del repositorio~~ → **Público** (decidido el 2026-12-12). Ventajas: GitHub Actions sin límite de minutos y portafolio. Consecuencia: el código y la documentación son visibles para cualquiera; por eso es crítico que ningún secreto llegue al historial (RNF-SEG-05).
 
 ## 6. Control de cambios
 
