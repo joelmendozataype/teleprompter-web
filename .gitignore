@@ -1,0 +1,28 @@
+# Dependencias
+node_modules/
+# Next.js
+.next/
+out/
+next-env.d.ts
+# Producción
+build/
+# Pruebas
+coverage/
+playwright-report/
+test-results/
+blob-report/
+# Variables de entorno (NUNCA subir secretos)
+.env
+.env*.local
+.env.production
+!.env.example
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+# Vercel
+.vercel
+# TypeScript
+*.tsbuildinfo
