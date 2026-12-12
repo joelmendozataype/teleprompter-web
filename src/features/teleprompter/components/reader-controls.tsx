@@ -33,10 +33,13 @@ export function ReaderControls({
   api,
   fullscreen,
   visible,
+  className,
 }: {
   api: TeleprompterApi;
   fullscreen: Fullscreen;
   visible: boolean;
+  /** Posición; por defecto, fija en la parte inferior. */
+  className?: string;
 }) {
   const { snapshot, prefs, actions } = api;
   const [panel, setPanel] = useState(false);
@@ -48,7 +51,8 @@ export function ReaderControls({
   return (
     <div
       className={cn(
-        "absolute inset-x-0 bottom-0 z-10 space-y-2 bg-neutral-950/90 px-3 pt-2 pb-3 text-sm text-white transition-opacity duration-300",
+        className ?? "absolute inset-x-0 bottom-0 z-10",
+        "space-y-2 bg-neutral-950/90 px-3 pt-2 pb-3 text-sm text-white transition-opacity duration-300",
         visible ? "opacity-100" : "pointer-events-none opacity-0",
       )}
       // Los controles no deben mover el texto con la rueda ni con el gesto táctil.

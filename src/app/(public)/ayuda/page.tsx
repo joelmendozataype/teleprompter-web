@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { SHORTCUTS } from "@/features/teleprompter/keyboard";
+import { BrowserCheck } from "@/features/recording/components/browser-check";
+import { PERMISSION_HELP } from "@/features/recording/components/permission-help";
+import type { MediaErrorCode } from "@/features/recording/media-access";
 
 export const metadata: Metadata = { title: "Ayuda" };
 
 /**
- * Ayuda general. Teleprompter y atajos: iteración 2 (RF-CTL-05).
- * En la iteración 3 se añadirá la compatibilidad de grabación verificada (RF-GRA-09)
- * y las instrucciones de permisos por navegador (RF-UX-04).
+ * Ayuda general: teleprompter y atajos (RF-CTL-05), grabación y compatibilidad (RF-GRA-09),
+ * permisos de cámara y micrófono (RF-UX-04).
  */
 export default function HelpPage() {
   return (
@@ -61,6 +63,59 @@ export default function HelpPage() {
         </tbody>
       </table>
       <p>Los atajos no funcionan mientras escribes en un campo de texto.</p>
+      <h2 className="text-lg font-semibold">Grabarte leyendo</h2>
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>
+          En un guion, pulsa «Grabar» y luego «Activar cámara». Solo entonces el navegador te pedirá
+          permiso.
+        </li>
+        <li>
+          Pulsa «Grabar»: el texto empieza a moverse y aparece un indicador rojo con la duración.
+          Con Espacio pausas solo el texto, sin pausar la grabación.
+        </li>
+        <li>Pulsa «Detener», revisa el video y descárgalo.</li>
+        <li>
+          El video solo graba la cámara y el micrófono: el guion no aparece en él. Al salir de la
+          pantalla o pulsar «Desactivar cámara», la cámara se apaga.
+        </li>
+      </ol>
+
+      <h2 id="compatibilidad" className="scroll-mt-20 text-lg font-semibold">
+        Compatibilidad de la grabación
+      </h2>
+      <p>
+        La aplicación graba en <strong>MP4</strong> si el navegador lo permite y, si no, en{" "}
+        <strong>WebM</strong>. Esto es lo que admite el navegador con el que ves esta página:
+      </p>
+      <BrowserCheck />
+      <p className="text-muted-foreground">
+        La aplicación está pensada para las dos últimas versiones de Chrome, Edge, Firefox y Safari
+        (Mac), y para Chrome en Android y Safari en iPhone. La tabla de resultados por navegador se
+        publicará aquí cuando terminen las pruebas en cada uno de ellos.
+      </p>
+
+      <h2 className="text-lg font-semibold">Si la cámara o el micrófono no funcionan</h2>
+      {(Object.keys(PERMISSION_HELP) as MediaErrorCode[])
+        .filter((code) => code !== "UNKNOWN")
+        .map((code) => {
+          const h = PERMISSION_HELP[code];
+          return (
+            <section key={code} className="space-y-1">
+              <h3 className="font-medium">{h.title}</h3>
+              <p>{h.summary}</p>
+              {h.steps && (
+                <ul className="list-disc space-y-1 pl-5">
+                  {h.steps.map((st) => (
+                    <li key={st.browser}>
+                      <strong>{st.browser}:</strong> {st.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+
       <h2 className="text-lg font-semibold">Privacidad de tus videos</h2>
       <p>
         Las grabaciones se hacen en tu navegador y se descargan en tu dispositivo. No se suben a

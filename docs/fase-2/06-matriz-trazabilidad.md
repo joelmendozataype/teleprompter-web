@@ -108,21 +108,21 @@ Comprueba que **cada funcionalidad pedida tiene al menos un requisito** y que no
 | RF-CTL-03 | E | HU-17 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts`, `teleprompter-stage.tsx` | `scroll-engine.test.ts` + manual |
 | RF-CTL-04 | E | HU-18 | CU-12, CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `keyboard.ts`, `teleprompter.tsx` | `teleprompter-prefs.test.ts` + manual |
 | RF-CTL-05 | I | HU-18 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `shortcuts-dialog.tsx` | Manual F4 §3.4 |
-| RF-GRA-01 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-02 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-03 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-04 | I | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-05 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-06 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-07 | E | HU-21 | CU-14 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-08 | E | HU-21 | CU-14 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-09 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-10 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-GRA-11 | E | HU-21 | CU-13, CU-14 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
+| RF-GRA-01 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `media-access.ts`, `use-recording.ts` | `recording.test.ts` + manual (con cámara simulada) |
+| RF-GRA-02 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `recording.tsx` (CameraPreview) | Manual (cámara simulada) |
+| RF-GRA-03 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `recorder.ts`, `use-recording.ts` | `recording.test.ts` + manual |
+| RF-GRA-04 | I | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `recorder.ts` (pausa sin contar la duración) | `recording.test.ts` + manual |
+| RF-GRA-05 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `recording.tsx`, `teleprompter-stage.tsx` (`translucent`) | Manual |
+| RF-GRA-06 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `use-recording.ts` (RecordingSync), `recording.tsx` | Manual |
+| RF-GRA-07 | E | HU-21 | CU-14 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `recording.tsx` (revisión) | Manual |
+| RF-GRA-08 | E | HU-21 | CU-14 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `file-name.ts`, `recording.tsx` | `recording.test.ts` + manual |
+| RF-GRA-09 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `mime.ts`, `browser-check.tsx`, página de ayuda | `recording.test.ts` + manual (solo Chromium) |
+| RF-GRA-10 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `media-access.ts` (`stopStream`), `use-recording.ts` | `recording.test.ts` + manual |
+| RF-GRA-11 | E | HU-21 | CU-13, CU-14 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `recording.tsx` (`useUnsavedGuard`, `ConfirmDialog`) | Manual |
 | RF-UX-01 | E | HU-22 | Transversal | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
 | RF-UX-02 | E | HU-23 | Transversal | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
 | RF-UX-03 | E | HU-23 | Transversal | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-UX-04 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
+| RF-UX-04 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `permission-help.tsx`, `media-access.ts` (`mapMediaError`), página de ayuda | `recording.test.ts` + manual (permiso denegado) |
 
 **Comprobación de cobertura:** 48 de 48 RF tienen al menos una HU y un CU (o están marcados como transversales). Las 23 HU y los 14 CU se refieren a algún RF.
 
@@ -136,8 +136,8 @@ Comprueba que **cada funcionalidad pedida tiene al menos un requisito** y que no
 | RNF-REN-04 | Eficiencia de desempeño | P | RF-GRA-03 | F3-03 §3 (ScrollEngine), ADR-04, ADR-05 | — |
 | RNF-REN-05 | Eficiencia de desempeño | A | RN-03, RF-TEL-01 | F3-03 §3 (ScrollEngine), ADR-04, ADR-05 | — |
 | RNF-COM-01 | Compatibilidad | P | Todos | F3-01 ADR-05, F3-03 §6.4 | — |
-| RNF-COM-02 | Compatibilidad | P | RF-GRA-03, RF-GRA-09 | F3-01 ADR-05, F3-03 §6.4 | — |
-| RNF-COM-03 | Compatibilidad | P | RF-UX-04 | F3-01 ADR-05, F3-03 §6.4 | — |
+| RNF-COM-02 | Compatibilidad | P | RF-GRA-03, RF-GRA-09 | F3-01 ADR-05, F3-03 §6.4 | `mime.ts` |
+| RNF-COM-03 | Compatibilidad | P | RF-UX-04 | F3-01 ADR-05, F3-03 §6.4 | `permission-help.tsx` |
 | RNF-INT-01 | Capacidad de interacción | P | Todos | F3-05 prototipos, F3-03 §6.6 | — |
 | RNF-INT-02 | Capacidad de interacción | P | HU-05, HU-20, HU-21 | F3-05 prototipos, F3-03 §6.6 | — |
 | RNF-INT-03 | Capacidad de interacción | I | Todos | F3-05 prototipos, F3-03 §6.6 | — |
@@ -155,7 +155,7 @@ Comprueba que **cada funcionalidad pedida tiene al menos un requisito** y que no
 | RNF-SEG-04 | Seguridad | P, I | RF-GUI-01, 02, 07 | F3-04 seguridad, F3-02 §2 (RLS) | — |
 | RNF-SEG-05 | Seguridad | I | — | F3-04 seguridad, F3-02 §2 (RLS) | — |
 | RNF-SEG-06 | Seguridad | P, I | RF-AUT-02, 03, 05 | F3-04 seguridad, F3-02 §2 (RLS) | — |
-| RNF-SEG-07 | Seguridad | A | RN-11, RF-GRA-* | F3-04 seguridad, F3-02 §2 (RLS) | — |
+| RNF-SEG-07 | Seguridad | A | RN-11, RF-GRA-* | F3-04 seguridad, F3-02 §2 (RLS) | `recorder.ts`, `use-recording.ts` (Blob local, sin subida) |
 | RNF-SEG-08 | Seguridad | I, A | — | F3-04 seguridad, F3-02 §2 (RLS) | — |
 | RNF-SEG-09 | Seguridad | A | — | F3-04 seguridad, F3-02 §2 (RLS) | — |
 | RNF-SEG-10 | Seguridad | I | RF-AUT-01, 02, 04 | F3-04 seguridad, F3-02 §2 (RLS) | — |
@@ -168,8 +168,8 @@ Comprueba que **cada funcionalidad pedida tiene al menos un requisito** y que no
 | RNF-FLE-01 | Flexibilidad | D | — | F3-01 ADR-08, F3-04 §5 | — |
 | RNF-FLE-02 | Flexibilidad | I | — | F3-01 ADR-08, F3-04 §5 | — |
 | RNF-FLE-03 | Flexibilidad | I | RN-01 | F3-01 ADR-08, F3-04 §5 | — |
-| RNF-PRO-01 | Protección | P | RN-12, RF-GRA-01, RF-GRA-10 | F3-04 A-08, F3-03 §5.2 | — |
-| RNF-PRO-02 | Protección | I, P | RF-GRA-03 | F3-04 A-08, F3-03 §5.2 | — |
+| RNF-PRO-01 | Protección | P | RN-12, RF-GRA-01, RF-GRA-10 | F3-04 A-08, F3-03 §5.2 | `recording.tsx` (indicadores de cámara y grabación) |
+| RNF-PRO-02 | Protección | I, P | RF-GRA-03 | F3-04 A-08, F3-03 §5.2 | `use-recording.ts` (`startRecording` solo desde «Grabar») |
 
 ## 4. Trazabilidad de riesgos (Fase 1) → requisitos
 

@@ -6,21 +6,29 @@ import type { TeleprompterApi } from "../use-teleprompter";
 /** Altura de la guía de lectura: franja fija al 35 % de la pantalla (diseño §6.3). */
 export const GUIDE_TOP = "35%";
 
-type Props = { content: string; api: TeleprompterApi };
+type Props = {
+  content: string;
+  api: TeleprompterApi;
+  /** Fondo semitransparente para leer encima de la vista previa de la cámara (RF-GRA-05). */
+  translucent?: boolean;
+};
 
 /**
  * Vista de lectura (RF-TEL-01, 06–09, 11; RF-CTL-03).
  * El texto se muestra como texto plano con `white-space: pre-wrap` (sin HTML, RNF-SEG-04).
  * El espejo solo invierte la capa del texto; los controles quedan normales.
  */
-export function TeleprompterStage({ content, api }: Props) {
+export function TeleprompterStage({ content, api, translucent = false }: Props) {
   const { prefs, lineHeightPx, snapshot, textRef, actions } = api;
   const lastTouchY = useRef<number | null>(null);
 
   return (
     <div
       className="absolute inset-0 touch-none overflow-hidden select-none"
-      style={{ backgroundColor: prefs.backgroundColor, color: prefs.textColor }}
+      style={{
+        backgroundColor: translucent ? `${prefs.backgroundColor}B3` : prefs.backgroundColor,
+        color: prefs.textColor,
+      }}
       // RF-CTL-03: rueda del ratón o panel táctil
       onWheel={(e) => {
         const factor =

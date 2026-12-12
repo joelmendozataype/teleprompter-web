@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon, KeyboardIcon } from "lucide-react";
-import { shortcutFor, type ShortcutAction } from "../keyboard";
 import { useFullscreen } from "../use-fullscreen";
+import { teleprompterShortcuts, useShortcuts } from "../use-shortcuts";
 import { useTeleprompter } from "../use-teleprompter";
 import { ReaderControls } from "./reader-controls";
 import { ShortcutsDialog } from "./shortcuts-dialog";
@@ -40,37 +40,14 @@ export function Teleprompter({
   }, []);
   useEffect(() => () => clearTimeout(hideTimer.current), []);
 
-  // RF-CTL-04: atajos. Se usa una referencia para leer siempre las acciones actuales.
-  const handlers = useRef<Record<ShortcutAction, () => void> | null>(null);
-  const helpOpenRef = useRef(helpOpen);
-  useEffect(() => {
-    handlers.current = {
-      toggle: api.actions.toggle,
-      speedUp: api.actions.speedUp,
-      speedDown: api.actions.speedDown,
-      fontUp: api.actions.fontUp,
-      fontDown: api.actions.fontDown,
-      reset: api.actions.reset,
-      mirror: api.actions.toggleMirror,
+  // RF-CTL-04: atajos (desactivados mientras la ayuda está abierta: el diálogo gestiona Esc).
+  useShortcuts(
+    teleprompterShortcuts(api.actions, {
       fullscreen: fullscreen.toggle,
       help: () => setHelpOpen(true),
-      lineBack: api.actions.lineBack,
-      lineForward: api.actions.lineForward,
-    };
-    helpOpenRef.current = helpOpen;
-  });
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (helpOpenRef.current) return; // el diálogo gestiona sus teclas (Esc)
-      const action = shortcutFor(e);
-      if (!action || !handlers.current) return;
-      e.preventDefault();
-      handlers.current[action]();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    }),
+    helpOpen,
+  );
 
   return (
     <div

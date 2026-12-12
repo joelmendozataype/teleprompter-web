@@ -61,6 +61,8 @@ export function useTeleprompter() {
 
   const actions = {
     toggle: () => engine.toggle(),
+    start: () => engine.start(),
+    pause: () => engine.pause(),
     reset: () => engine.reset(),
     setPosition: (px: number) => engine.setPosition(px),
     nudge: (px: number) => engine.nudge(px),

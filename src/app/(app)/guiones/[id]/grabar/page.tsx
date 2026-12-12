@@ -1,19 +1,17 @@
-import Link from "next/link";
-import { Card } from "@/components/ui/card";
+import type { Metadata } from "next";
+import { RecordingLoader } from "@/features/recording/components/recording-loader";
 import { loadScriptOr404 } from "../load-script";
 
-/** P-07 — Se implementa en la ITERACIÓN 3 (grabación). Página provisional. */
+export const metadata: Metadata = { title: "Grabar" };
+
+/** P-07 Grabación y P-08 Revisión (RF-GRA-01 a 11). */
 export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   const script = await loadScriptOr404((await params).id);
   return (
-    <Card className="mx-auto max-w-lg space-y-3 p-6 text-center">
-      <h1 className="text-lg font-semibold">{script.title}</h1>
-      <p className="text-sm text-muted-foreground">
-        La grabación está en desarrollo (iteración 3 de la Fase 4).
-      </p>
-      <Link href={`/guiones/${script.id}`} className="text-sm underline">
-        Volver al editor
-      </Link>
-    </Card>
+    <RecordingLoader
+      title={script.title}
+      content={script.content}
+      backHref={`/guiones/${script.id}`}
+    />
   );
 }

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fase | 4 — Implementación y construcción |
-| Versión | 0.3 (en curso) |
+| Versión | 0.4 (en curso) |
 | Fecha | 2026-12-12 |
 | Entradas | Fase 3 v1.0 (aprobada) |
 
@@ -14,7 +14,7 @@
 | 0 | Entorno, repositorio, herramientas, CI | — | ✅ Completada |
 | 1 | Base, autenticación, cuenta, guiones, categorías, ayuda, privacidad | RF-AUT-01–06, RF-GUI-01–10, RF-UX-01–03 | 🟡 Verificada contra Supabase DEV salvo los flujos que dependen del correo (§3.2) |
 | 2 | Teleprompter y control de lectura | RF-TEL-01–12, RF-CTL-01–05 | 🟡 Implementada y verificada, salvo la pantalla completa (RF-TEL-10, §3.4) |
-| 3 | Grabación, revisión, descarga y ayuda de permisos | RF-GRA-01–11, RF-UX-04 | ⏳ Pendiente |
+| 3 | Grabación, revisión, descarga y ayuda de permisos | RF-GRA-01–11, RF-UX-04 | 🟡 Implementada; verificada en Chromium con una cámara simulada (§3.5). Falta una cámara real y otros navegadores |
 | 4 | Pulido de UX, responsive, accesibilidad | RNF-INT-* | ⏳ Pendiente |
 
 ## 2. Entorno verificado
@@ -101,6 +101,32 @@ Código en `src/features/teleprompter/` (motor `scroll-engine.ts`, `preferences.
 |---|---|---|
 | DF-02 | Con pocos fotogramas por segundo (≤ 10, equipos lentos o panel en segundo plano), el límite de 100 ms entre fotogramas hacía que el texto avanzara más lento que la velocidad elegida y que el reloj se atrasara | ✅ Corregido: límite de 1 s, con prueba unitaria a 5 fotogramas por segundo |
 
+### 3.5 Iteración 3 — Grabación (2026-12-12)
+
+Código en `src/features/recording/`: `mime.ts` (formato, ADR-05), `file-name.ts` (nombre del archivo), `media-access.ts` (permisos y errores), `recorder.ts` (MediaRecorder, fragmentos de 1 s, duración sin pausas), `use-recording.ts` (máquina de estados del diseño §5.2) y `components/` (`recording.tsx`, `permission-help.tsx`, `browser-check.tsx`). Página: `src/app/(app)/guiones/[id]/grabar/page.tsx`. Se reutilizan del teleprompter el motor, los controles y los atajos (nuevo `use-shortcuts.ts`).
+
+**Pruebas unitarias:** 127 en total (22 nuevas: orden de formatos, nombre del archivo, restricciones y errores de `getUserMedia`, reintento sin resolución ideal, liberación de pistas, grabador con un MediaRecorder simulado). Cobertura de `src/features/recording` (lógica): 84,6 % de sentencias.
+
+**Prueba manual** (panel del navegador, Chromium, localhost). El panel bloquea la cámara y el micrófono, así que primero se probó el permiso denegado y después se sustituyó `getUserMedia`, solo en la página de prueba, por una fuente simulada (un lienzo animado y un tono de audio). **El MediaRecorder, la vista previa, la revisión y la descarga son los reales del navegador; la cámara no.**
+
+| Caso | RF | Resultado |
+|---|---|---|
+| Al entrar no se pide la cámara; se explica el uso y se muestra el formato (MP4 en este Chromium) | GRA-01, GRA-09, RN-12 | ✅ |
+| Permiso denegado: mensaje, pasos por navegador y «Reintentar» | UX-04 | ✅ |
+| Se piden 1280×720, 30 fps, audio con cancelación de eco | GRA-01 | ✅ |
+| Vista previa silenciada y en reproducción; indicador de cámara; guion en la mitad superior | GRA-02, GRA-05, PRO-01 | ✅ |
+| «Grabar» inicia la grabación y el texto; indicador rojo con duración | GRA-03, GRA-06, PRO-01 | ✅ |
+| Pausar: el texto y la duración se detienen; reanudar: siguen | GRA-04, GRA-06 | ✅ |
+| Espacio pausa solo el texto; la grabación continúa | GRA-06 | ✅ |
+| «Detener»: revisión con video MP4 de 6 s que se reproduce (se decodificaron audio y video) | GRA-03, GRA-07 | ✅ |
+| Enlace de descarga local (`blob:`) con nombre `prueba-larga-del-teleprompter_2026-12-12_17-37.mp4` | GRA-08 | ✅ (no se guardó el archivo en disco) |
+| Salir sin descargar pide confirmación; «Descartar» sin descargar pide confirmación | GRA-11 | ✅ |
+| «Descartar», «Desactivar cámara» y salir de la pantalla detienen las pistas (`readyState = ended`) | GRA-10 | ✅ |
+| Ninguna petición de red envía el video (solo GET a la app y una lectura local `blob:`) | SEG-07, RN-11 | ✅ |
+| Ayuda: tabla en vivo del navegador y pasos de permisos | GRA-09, UX-04 | ✅ |
+
+**No probado todavía:** cámara y micrófono reales, el indicador del sistema operativo al apagar la cámara, Firefox (WebM), Safari (MP4) y móviles, pantalla completa al grabar, error del grabador a mitad de grabación (`recordingError`). La tabla de compatibilidad por navegador de la ayuda queda pendiente de esas pruebas (Fase 5); no se publican resultados no comprobados.
+
 ## 4. Desviaciones respecto al diseño y decisiones de implementación
 
 | N.° | Tema | Diseño | Implementación | Motivo |
@@ -116,6 +142,8 @@ Código en `src/features/teleprompter/` (motor `scroll-engine.ts`, `preferences.
 | DV-09 | Permisos de tablas | Solo RLS + `revoke` a `anon` | Se añade `grant select, insert, update, delete … to authenticated` en la migración | El proyecto se creó sin permisos automáticos para tablas nuevas; RLS sigue filtrando las filas |
 | DV-10 | Enlace de los correos | Plantilla propia con `token_hash` | `/auth/confirm` acepta además `?code=` (plantilla por defecto, flujo PKCE) | Supabase no permite editar plantillas sin SMTP propio. Limitación: con la plantilla por defecto, el enlace solo funciona en el mismo navegador |
 | DV-11 | Montaje del teleprompter | — | Se monta solo en el navegador (`next/dynamic` sin SSR) | Lee las preferencias de `localStorage` al iniciar; así el HTML del servidor y el del cliente no difieren |
+| DV-12 | Atajos en la grabación | — | Se reutilizan los del teleprompter; Espacio pausa solo el texto, no la grabación | Cumple RF-GRA-06 (4): pausar el texto sin cortar el video. La grabación se pausa con su botón |
+| DV-13 | Compatibilidad en la ayuda | Tabla por navegador | Comprobación en vivo del navegador actual; la tabla por navegador se publicará tras la Fase 5 | Regla de no presentar datos no verificados |
 
 ## 5. Estado de la configuración externa
 
@@ -132,3 +160,4 @@ Código en `src/features/teleprompter/` (motor `scroll-engine.ts`, `preferences.
 | 0.1 | 2026-12-12 | Iteraciones 0 y 1 (código) |
 | 0.2 | 2026-12-12 | Verificación contra Supabase DEV: RLS (11 pruebas) y prueba manual; DV-09, DV-10, DF-01, OB-01 |
 | 0.3 | 2026-12-12 | Iteración 2 (teleprompter): 55 pruebas unitarias nuevas, prueba manual, DF-02, DV-11 |
+| 0.4 | 2026-12-12 | Iteración 3 (grabación): 22 pruebas unitarias nuevas, prueba manual con cámara simulada, DV-12, DV-13 |
