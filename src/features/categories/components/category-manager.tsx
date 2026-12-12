@@ -152,8 +152,16 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
           <p>
             {toDelete?.scriptCount ? (
               <>
-                Sus {toDelete.scriptCount} {toDelete.scriptCount === 1 ? "guion" : "guiones"}{" "}
-                <strong>no se eliminarán</strong>; quedarán como «Sin categoría».
+                {toDelete.scriptCount === 1 ? (
+                  <>
+                    Su guion <strong>no se eliminará</strong>; quedará como «Sin categoría».
+                  </>
+                ) : (
+                  <>
+                    Sus {toDelete.scriptCount} guiones <strong>no se eliminarán</strong>; quedarán
+                    como «Sin categoría».
+                  </>
+                )}
               </>
             ) : (
               "La categoría no tiene guiones."

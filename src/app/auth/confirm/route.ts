@@ -7,7 +7,11 @@ const ALLOWED_TYPES: EmailOtpType[] = ["signup", "email", "recovery", "email_cha
 
 /**
  * Verifica el enlace del correo (confirmación de registro o recuperación) — RF-AUT-01, RF-AUT-04.
- * Plantilla de correo: {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=<tipo>&next=<ruta>
+ * Acepta los dos formatos de enlace de Supabase Auth:
+ *  1. Plantilla propia: {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=<tipo>&next=<ruta>
+ *     (funciona en cualquier navegador; requiere SMTP propio para editar plantillas).
+ *  2. Plantilla por defecto (flujo PKCE): /auth/confirm?code=<código>&next=<ruta>
+ *     (solo funciona en el mismo navegador donde se pidió el correo).
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -17,6 +21,14 @@ export async function GET(request: NextRequest) {
     searchParams.get("next"),
     type === "recovery" ? "/nueva-contrasena" : "/guiones",
   );
+
+  const code = searchParams.get("code");
+  if (code) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(new URL(next, request.url));
+    return NextResponse.redirect(new URL("/iniciar-sesion?error=enlace", request.url));
+  }
 
   if (tokenHash && type && ALLOWED_TYPES.includes(type)) {
     const supabase = await createClient();

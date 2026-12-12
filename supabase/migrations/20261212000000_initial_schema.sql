@@ -82,6 +82,11 @@ alter table public.scripts    enable row level security;
 revoke all on public.categories from anon;
 revoke all on public.scripts    from anon;
 
+-- Privilegios explícitos para usuarios con sesión (no depender de los permisos
+-- automáticos del proyecto, que pueden estar desactivados). RLS sigue filtrando filas.
+grant select, insert, update, delete on public.categories to authenticated;
+grant select, insert, update, delete on public.scripts    to authenticated;
+
 -- categories: cada usuario solo opera sobre sus filas
 create policy "categories_select_own" on public.categories
   for select to authenticated using ((select auth.uid()) = user_id);

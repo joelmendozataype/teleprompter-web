@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fase | 4 — Implementación y construcción |
-| Versión | 0.1 (en curso) |
+| Versión | 0.2 (en curso) |
 | Fecha | 2026-12-12 |
 | Entradas | Fase 3 v1.0 (aprobada) |
 
@@ -12,7 +12,7 @@
 | Iteración | Alcance | RF | Estado |
 |---|---|---|---|
 | 0 | Entorno, repositorio, herramientas, CI | — | ✅ Completada |
-| 1 | Base, autenticación, cuenta, guiones, categorías, ayuda, privacidad | RF-AUT-01–06, RF-GUI-01–10, RF-UX-01–03 | 🟡 **Código completo; falta verificarlo contra Supabase** |
+| 1 | Base, autenticación, cuenta, guiones, categorías, ayuda, privacidad | RF-AUT-01–06, RF-GUI-01–10, RF-UX-01–03 | 🟡 Verificada contra Supabase DEV salvo los flujos que dependen del correo (§3.2) |
 | 2 | Teleprompter y control de lectura | RF-TEL-01–12, RF-CTL-01–05 | ⏳ Pendiente |
 | 3 | Grabación, revisión, descarga y ayuda de permisos | RF-GRA-01–11, RF-UX-04 | ⏳ Pendiente |
 | 4 | Pulido de UX, responsive, accesibilidad | RNF-INT-* | ⏳ Pendiente |
@@ -37,9 +37,38 @@ Ejecutado el 2026-12-12 en la máquina de desarrollo:
 | Formato | `prettier --check` | ✅ |
 | Pruebas unitarias | `npm test` | ✅ 6 archivos, **50 pruebas aprobadas** (validaciones, importación de .txt, utilidades de texto, traducción de errores) |
 | Compilación de producción | `npm run build` | ✅ 16 rutas + proxy |
-| Funcionamiento contra Supabase | — | ❌ **No ejecutado**: falta el proyecto de Supabase (lo crea el responsable del proyecto) |
+| Aislamiento y reglas en la base (RLS) | `npm run test:rls` | ✅ **11 pruebas aprobadas** contra Supabase DEV (ver §3.1) |
 
-> Las pruebas de RLS, E2E y de integración con Supabase **no se han ejecutado**. No se declaran aprobados los RF de la iteración 1 hasta ejecutarlas.
+### 3.1 Pruebas de RLS (`tests/rls/rls.test.ts`)
+
+Crean dos usuarios temporales, operan como cada uno con la clave publicable y los eliminan al final. Todas aprobadas el 2026-12-12:
+
+- A ve su guion; B no ve guiones ni categorías de A; B no puede modificar, eliminar ni crear a nombre de A; B no puede usar la categoría de A (error 23503); un visitante sin sesión es rechazado (42501). → RN-01, RNF-SEG-02/03
+- Nombre de categoría duplicado sin distinguir mayúsculas rechazado (RN-05); al borrar la categoría el guion queda sin categoría (RN-06); título de 151 caracteres rechazado (RN-02); al eliminar el usuario se eliminan sus guiones (RF-AUT-06, en la base).
+
+### 3.2 Prueba manual en el navegador (localhost, Supabase DEV)
+
+Con un usuario de prueba confirmado creado por `scripts/create-test-user.mjs` (credenciales en `.env.test.local`, ignorado por git):
+
+| Caso | Resultado |
+|---|---|
+| Ruta protegida sin sesión → redirige a `/iniciar-sesion?next=/guiones` | ✅ |
+| Contraseña incorrecta → «Correo o contraseña incorrectos.» | ✅ |
+| Inicio de sesión → `/guiones` (estado vacío) | ✅ |
+| Crear categoría; duplicado «CLASES» rechazado con mensaje | ✅ |
+| Crear guion, guardar, asignar categoría; contadores y filtro correctos | ✅ |
+| Eliminar categoría con 1 guion: aviso y guion pasa a «Sin categoría» | ✅ (se corrigió el plural del aviso, defecto DF-01) |
+| Cerrar sesión → la ruta protegida vuelve a redirigir | ✅ |
+| Errores en consola del navegador o del servidor | ✅ Ninguno |
+
+**No probado todavía** (requiere enviar correos reales): registro con confirmación por correo, recuperación de contraseña y eliminación de cuenta desde la interfaz. El correo integrado de Supabase solo entrega a miembros de la organización; se probarán tras configurar Brevo (D-10) o con el correo del responsable.
+
+### 3.3 Defectos y observaciones
+
+| N.° | Descripción | Estado |
+|---|---|---|
+| DF-01 | Aviso de eliminar categoría decía «Sus 1 guion … quedarán» | ✅ Corregido |
+| OB-01 | Al eliminar una categoría, la fecha «editado» de sus guiones se actualiza (el disparador `set_updated_at` se ejecuta con el `SET NULL`) | Abierta: se decidirá si se acepta o se ajusta el disparador |
 
 ## 4. Desviaciones respecto al diseño y decisiones de implementación
 
@@ -53,16 +82,20 @@ Ejecutado el 2026-12-12 en la máquina de desarrollo:
 | DV-06 | Tipos de la base de datos | Generados por la CLI de Supabase | Escritos a mano a partir de la migración | El proyecto de Supabase aún no existe; se regenerarán cuando exista |
 | DV-07 | Página `/ayuda` | Compatibilidad y permisos | Versión inicial (primeros pasos y privacidad) | La tabla de compatibilidad se completará con datos verificados en la iteración 3 |
 | DV-08 | `/guiones/[id]/leer` y `/grabar` | Teleprompter y grabación | **Páginas provisionales** que indican "en desarrollo" | Se implementan en las iteraciones 2 y 3 |
+| DV-09 | Permisos de tablas | Solo RLS + `revoke` a `anon` | Se añade `grant select, insert, update, delete … to authenticated` en la migración | El proyecto se creó sin permisos automáticos para tablas nuevas; RLS sigue filtrando las filas |
+| DV-10 | Enlace de los correos | Plantilla propia con `token_hash` | `/auth/confirm` acepta además `?code=` (plantilla por defecto, flujo PKCE) | Supabase no permite editar plantillas sin SMTP propio. Limitación: con la plantilla por defecto, el enlace solo funciona en el mismo navegador |
 
-## 5. Pendiente del responsable del proyecto (bloquea la verificación de la iteración 1)
+## 5. Estado de la configuración externa
 
-1. Crear **2 proyectos de Supabase** (DEV/TEST y PROD) y aplicar la migración (README, sección «Configurar Supabase»).
-2. Crear una cuenta en **Brevo**, verificar un remitente y configurar el SMTP en Supabase.
-3. Crear `.env.local` (copiando `.env.example`) con las claves del proyecto **DEV/TEST**. **No compartir las claves en el chat.**
-4. ~~Decidir la visibilidad del repositorio~~ → **Público** (decidido el 2026-12-12). Ventajas: GitHub Actions sin límite de minutos y portafolio. Consecuencia: el código y la documentación son visibles para cualquiera; por eso es crítico que ningún secreto llegue al historial (RNF-SEG-05).
+1. ✅ Proyecto Supabase **DEV/TEST** `teleprompter-dev` creado (2026-12-12): migración aplicada, contraseña mínima 8 con letras y dígitos, URL del sitio y redirección `http://localhost:3000/**`.
+2. ⏳ Proyecto Supabase **PROD**: se crea en la Fase 6.
+3. ⏳ **Brevo** (SMTP) y plantillas de correo con `token_hash`: pendiente; necesario para probar los flujos de correo y para producción.
+4. ✅ `.env.local` completado (la clave secreta la pegó el responsable; no se compartió en el chat).
+5. ~~Decidir la visibilidad del repositorio~~ → **Público** (decidido el 2026-12-12). Ventajas: GitHub Actions sin límite de minutos y portafolio. Consecuencia: el código y la documentación son visibles para cualquiera; por eso es crítico que ningún secreto llegue al historial (RNF-SEG-05).
 
 ## 6. Control de cambios
 
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-12-12 | Iteraciones 0 y 1 (código) |
+| 0.2 | 2026-12-12 | Verificación contra Supabase DEV: RLS (11 pruebas) y prueba manual; DV-09, DV-10, DF-01, OB-01 |

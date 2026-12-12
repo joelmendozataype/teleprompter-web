@@ -38,6 +38,7 @@ npm run dev                  # http://localhost:3000
 | `npm run typecheck` | Verificación de tipos |
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run test:coverage` | Cobertura de la lógica de dominio |
+| `npm run test:rls` | Pruebas de aislamiento (RLS) contra Supabase DEV/TEST; requiere `.env.local` |
 | `npm run test:e2e` | Pruebas E2E (Playwright; requiere Supabase DEV/TEST) |
 
 ## Variables de entorno
