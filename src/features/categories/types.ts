@@ -1,0 +1,1 @@
+export type Category = { id: string; name: string; createdAt: string; scriptCount: number };

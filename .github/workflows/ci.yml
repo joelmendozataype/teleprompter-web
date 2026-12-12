@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Formato (RNF-MAN-02)
+        run: npx prettier --check "src/**/*.{ts,tsx,css}" "tests/**/*.ts"
+      - name: Lint (RNF-MAN-02)
+        run: npm run lint
+      - name: Tipos (RNF-MAN-01)
+        run: npm run typecheck
+      - name: Pruebas unitarias (RNF-MAN-03)
+        run: npm test
+      - name: Auditoría de dependencias de producción (RNF-SEG-09)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Compilación
+        run: npm run build
