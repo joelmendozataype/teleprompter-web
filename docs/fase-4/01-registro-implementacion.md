@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fase | 4 — Implementación y construcción |
-| Versión | 0.2 (en curso) |
+| Versión | 0.3 (en curso) |
 | Fecha | 2026-12-12 |
 | Entradas | Fase 3 v1.0 (aprobada) |
 
@@ -13,7 +13,7 @@
 |---|---|---|---|
 | 0 | Entorno, repositorio, herramientas, CI | — | ✅ Completada |
 | 1 | Base, autenticación, cuenta, guiones, categorías, ayuda, privacidad | RF-AUT-01–06, RF-GUI-01–10, RF-UX-01–03 | 🟡 Verificada contra Supabase DEV salvo los flujos que dependen del correo (§3.2) |
-| 2 | Teleprompter y control de lectura | RF-TEL-01–12, RF-CTL-01–05 | ⏳ Pendiente |
+| 2 | Teleprompter y control de lectura | RF-TEL-01–12, RF-CTL-01–05 | 🟡 Implementada y verificada, salvo la pantalla completa (RF-TEL-10, §3.4) |
 | 3 | Grabación, revisión, descarga y ayuda de permisos | RF-GRA-01–11, RF-UX-04 | ⏳ Pendiente |
 | 4 | Pulido de UX, responsive, accesibilidad | RNF-INT-* | ⏳ Pendiente |
 
@@ -70,6 +70,37 @@ Con un usuario de prueba confirmado creado por `scripts/create-test-user.mjs` (c
 | DF-01 | Aviso de eliminar categoría decía «Sus 1 guion … quedarán» | ✅ Corregido |
 | OB-01 | Al eliminar una categoría, la fecha «editado» de sus guiones se actualiza (el disparador `set_updated_at` se ejecuta con el `SET NULL`) | Abierta: se decidirá si se acepta o se ajusta el disparador |
 
+### 3.4 Iteración 2 — Teleprompter (2026-12-12)
+
+Código en `src/features/teleprompter/` (motor `scroll-engine.ts`, `preferences.ts`, `contrast.ts`, `keyboard.ts`, `use-teleprompter.ts`, `use-fullscreen.ts` y `components/`). Página: `src/app/(app)/guiones/[id]/leer/page.tsx`.
+
+**Pruebas unitarias:** 105 en total (55 nuevas: motor, formato de tiempo, preferencias, contraste WCAG y atajos). Cobertura de `src/features/teleprompter` (lógica): 92,9 % de sentencias. Se comprobó por cálculo que las 4 combinaciones predefinidas tienen contraste ≥ 7:1, como pedía el diseño.
+
+**Prueba manual** (panel del navegador, localhost, guion de 30 párrafos):
+
+| Caso | RF | Resultado |
+|---|---|---|
+| Vista a pantalla amplia, sin la navegación de la app; saltos de línea respetados | TEL-01 | ✅ |
+| Espacio inicia; avance de 137 px en ≈ 4,2 s a nivel 3 / 48 px (esperado 32,4 px/s) | TEL-02, CTL-04 | ✅ |
+| Pausa: posición y tiempo quietos 2 s; reanuda desde ahí | TEL-04, CTL-01 | ✅ |
+| ↑↑ sube la velocidad a 5; + / − cambian la letra de 4 en 4 px | TEL-03, TEL-06, CTL-04 | ✅ (+, − y ? comprobados con eventos de teclado en la página: la herramienta de prueba no envía esas teclas) |
+| M invierte solo el texto; los controles se leen normal | TEL-09 | ✅ |
+| → avanza una línea (72 px); Inicio vuelve a 0 y pausa | CTL-03 (D-15), TEL-05 | ✅ |
+| ? abre la ayuda de atajos; con la ayuda abierta los atajos no actúan; Esc la cierra | CTL-05 | ✅ |
+| Al recargar se recuperan velocidad, letra y espejo | TEL-12 | ✅ |
+| Combinación «Amarillo sobre negro»; color personalizado #333333 → advertencia de poco contraste, sin bloquear | TEL-08 | ✅ |
+| Rueda del ratón mueve el texto 300 px; barra de progreso mueve la posición | CTL-03 | ✅ |
+| Al final: 100 %, la última línea queda en la guía y se detiene solo | TEL-02, CTL-02 | ✅ |
+| Guía de lectura: franja fija y texto atenuado fuera de ella | TEL-11 | ✅ |
+| Pantalla completa | TEL-10 | ⚠️ **No verificado**: el panel de pruebas no permite la pantalla completa (la petición no tiene efecto). Debe comprobarse en Chrome, Firefox y Safari |
+| Errores en consola o servidor | — | ✅ Ninguno |
+
+**No probado todavía:** gesto táctil en un móvil real, ocultación de controles tras 3 s (depende del movimiento del ratón), navegadores distintos de Chromium. Se cubrirán en la Fase 5.
+
+| N.° | Defecto u observación | Estado |
+|---|---|---|
+| DF-02 | Con pocos fotogramas por segundo (≤ 10, equipos lentos o panel en segundo plano), el límite de 100 ms entre fotogramas hacía que el texto avanzara más lento que la velocidad elegida y que el reloj se atrasara | ✅ Corregido: límite de 1 s, con prueba unitaria a 5 fotogramas por segundo |
+
 ## 4. Desviaciones respecto al diseño y decisiones de implementación
 
 | N.° | Tema | Diseño | Implementación | Motivo |
@@ -84,6 +115,7 @@ Con un usuario de prueba confirmado creado por `scripts/create-test-user.mjs` (c
 | DV-08 | `/guiones/[id]/leer` y `/grabar` | Teleprompter y grabación | **Páginas provisionales** que indican "en desarrollo" | Se implementan en las iteraciones 2 y 3 |
 | DV-09 | Permisos de tablas | Solo RLS + `revoke` a `anon` | Se añade `grant select, insert, update, delete … to authenticated` en la migración | El proyecto se creó sin permisos automáticos para tablas nuevas; RLS sigue filtrando las filas |
 | DV-10 | Enlace de los correos | Plantilla propia con `token_hash` | `/auth/confirm` acepta además `?code=` (plantilla por defecto, flujo PKCE) | Supabase no permite editar plantillas sin SMTP propio. Limitación: con la plantilla por defecto, el enlace solo funciona en el mismo navegador |
+| DV-11 | Montaje del teleprompter | — | Se monta solo en el navegador (`next/dynamic` sin SSR) | Lee las preferencias de `localStorage` al iniciar; así el HTML del servidor y el del cliente no difieren |
 
 ## 5. Estado de la configuración externa
 
@@ -99,3 +131,4 @@ Con un usuario de prueba confirmado creado por `scripts/create-test-user.mjs` (c
 |---|---|---|
 | 0.1 | 2026-12-12 | Iteraciones 0 y 1 (código) |
 | 0.2 | 2026-12-12 | Verificación contra Supabase DEV: RLS (11 pruebas) y prueba manual; DV-09, DV-10, DF-01, OB-01 |
+| 0.3 | 2026-12-12 | Iteración 2 (teleprompter): 55 pruebas unitarias nuevas, prueba manual, DF-02, DV-11 |

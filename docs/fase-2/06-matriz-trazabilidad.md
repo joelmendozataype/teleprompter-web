@@ -91,23 +91,23 @@ Comprueba que **cada funcionalidad pedida tiene al menos un requisito** y que no
 | RF-GUI-08 | E | HU-10 | CU-06, CU-08, CU-10 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
 | RF-GUI-09 | E | HU-05 | CU-06 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
 | RF-GUI-10 | I | HU-06 | CU-07 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-01 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-02 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-03 | E | HU-12 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-04 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-05 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-06 | E | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-07 | E | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-08 | E | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-09 | E | HU-14 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-10 | E | HU-15 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-11 | E | HU-15 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-TEL-12 | I | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-CTL-01 | E | HU-16 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-CTL-02 | E | HU-16 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-CTL-03 | E | HU-17 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-CTL-04 | E | HU-18 | CU-12, CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
-| RF-CTL-05 | I | HU-18 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
+| RF-TEL-01 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `teleprompter-stage.tsx` | Manual F4 §3.4 |
+| RF-TEL-02 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts` | `scroll-engine.test.ts` + manual |
+| RF-TEL-03 | E | HU-12 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts`, `use-teleprompter.ts` | `scroll-engine.test.ts` + manual |
+| RF-TEL-04 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts` | `scroll-engine.test.ts` + manual |
+| RF-TEL-05 | E | HU-11 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts` | `scroll-engine.test.ts` + manual |
+| RF-TEL-06 | E | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `preferences.ts`, `use-teleprompter.ts` | `scroll-engine.test.ts`, `teleprompter-prefs.test.ts` + manual |
+| RF-TEL-07 | E | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `preferences.ts` | `teleprompter-prefs.test.ts` |
+| RF-TEL-08 | E | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `contrast.ts`, `reader-controls.tsx` | `teleprompter-prefs.test.ts` + manual |
+| RF-TEL-09 | E | HU-14 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `teleprompter-stage.tsx` | Manual F4 §3.4 |
+| RF-TEL-10 | E | HU-15 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `use-fullscreen.ts` | **No verificado** (F4 §3.4) |
+| RF-TEL-11 | E | HU-15 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `teleprompter-stage.tsx` | Manual F4 §3.4 |
+| RF-TEL-12 | I | HU-13 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `preferences.ts` | `teleprompter-prefs.test.ts` + manual |
+| RF-CTL-01 | E | HU-16 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts` (formatElapsed) | `scroll-engine.test.ts` + manual |
+| RF-CTL-02 | E | HU-16 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts`, `reader-controls.tsx` | `scroll-engine.test.ts` + manual |
+| RF-CTL-03 | E | HU-17 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `scroll-engine.ts`, `teleprompter-stage.tsx` | `scroll-engine.test.ts` + manual |
+| RF-CTL-04 | E | HU-18 | CU-12, CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `keyboard.ts`, `teleprompter.tsx` | `teleprompter-prefs.test.ts` + manual |
+| RF-CTL-05 | I | HU-18 | CU-12 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `shortcuts-dialog.tsx` | Manual F4 §3.4 |
 | RF-GRA-01 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
 | RF-GRA-02 | E | HU-19 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
 | RF-GRA-03 | E | HU-20 | CU-13 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | — | — |
