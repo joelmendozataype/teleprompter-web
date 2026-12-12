@@ -112,7 +112,7 @@ export function Recording({
         {rec.cameraActive && (
           <span className="inline-flex items-center gap-1.5 text-emerald-300" role="status">
             <CameraIcon className="size-4" aria-hidden />
-            <span className="hidden sm:inline">Cámara activa</span>
+            <span className="sr-only sm:not-sr-only">Cámara activa</span>
           </span>
         )}
         {withCamera && (
@@ -122,7 +122,7 @@ export function Recording({
             className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
           >
             <KeyboardIcon className="size-4" aria-hidden />
-            <span className="hidden sm:inline">Atajos</span>
+            <span className="sr-only sm:not-sr-only">Atajos</span>
           </button>
         )}
       </div>
@@ -184,8 +184,9 @@ export function Recording({
         {withCamera && rec.stream && (
           <>
             <CameraPreview stream={rec.stream} />
-            {/* RF-GRA-05: el guion encima de la mitad superior, cerca de la cámara */}
-            <div className="absolute inset-x-0 top-0 h-1/2">
+            {/* RF-GRA-05: el guion encima de la mitad superior, cerca de la cámara.
+                En pantallas bajas (móvil en horizontal) ocupa todo el alto para que quepan líneas. */}
+            <div className="absolute inset-x-0 top-0 h-1/2 [@media(max-height:500px)]:h-full">
               <TeleprompterStage content={content} api={tp} translucent />
             </div>
           </>

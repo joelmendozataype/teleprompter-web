@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fase | 4 — Implementación y construcción |
-| Versión | 0.4 (en curso) |
+| Versión | 0.5 (en curso) |
 | Fecha | 2026-12-12 |
 | Entradas | Fase 3 v1.0 (aprobada) |
 
@@ -15,7 +15,7 @@
 | 1 | Base, autenticación, cuenta, guiones, categorías, ayuda, privacidad | RF-AUT-01–06, RF-GUI-01–10, RF-UX-01–03 | 🟡 Verificada contra Supabase DEV salvo los flujos que dependen del correo (§3.2) |
 | 2 | Teleprompter y control de lectura | RF-TEL-01–12, RF-CTL-01–05 | 🟡 Implementada y verificada, salvo la pantalla completa (RF-TEL-10, §3.4) |
 | 3 | Grabación, revisión, descarga y ayuda de permisos | RF-GRA-01–11, RF-UX-04 | 🟡 Implementada; verificada en Chromium con una cámara simulada (§3.5). Falta una cámara real y otros navegadores |
-| 4 | Pulido de UX, responsive, accesibilidad | RNF-INT-* | ⏳ Pendiente |
+| 4 | Pulido de UX, responsive, accesibilidad | RNF-INT-* | 🟡 Verificada con pruebas automáticas en Chromium (§3.6). RNF-INT-02 necesita la prueba con 5 personas (Fase 5) |
 
 ## 2. Entorno verificado
 
@@ -127,6 +127,31 @@ Código en `src/features/recording/`: `mime.ts` (formato, ADR-05), `file-name.ts
 
 **No probado todavía:** cámara y micrófono reales, el indicador del sistema operativo al apagar la cámara, Firefox (WebM), Safari (MP4) y móviles, pantalla completa al grabar, error del grabador a mitad de grabación (`recordingError`). La tabla de compatibilidad por navegador de la ayuda queda pendiente de esas pruebas (Fase 5); no se publican resultados no comprobados.
 
+### 3.6 Iteración 4 — Usabilidad, responsive y accesibilidad (2026-12-12)
+
+**Pruebas E2E nuevas** (`tests/e2e/`, Playwright con el Chrome instalado: `E2E_CHANNEL=chrome`, y el usuario de prueba de `.env.test.local`):
+
+| Prueba | Qué comprueba | RNF | Resultado |
+|---|---|---|---|
+| `a11y-responsive.spec.ts` | 12 pantallas (5 públicas, 7 de la app) × 2 temas × 5 tamaños (360×740, 740×360, 768×1024, 1024×768, 1280×800): axe-core con WCAG 2.0, 2.1 y 2.2 A/AA, y sin desbordamiento horizontal | INT-01, INT-04 (1)(3) | ✅ 0 infracciones graves o críticas; 0 desbordamientos |
+| Ídem, grabación con cámara simulada | Vista previa, grabando y revisión a 360, 740 y 1280 px | INT-01, INT-04 | ✅ |
+| `keyboard.spec.ts` | Recorre cada pantalla con Tab (2 temas) y compara cada elemento enfocado con una copia sin foco: el indicador debe cambiar su aspecto | INT-04 (2) | ✅ Todos los elementos muestran el foco. Se comprobó que la prueba falla si se quitan los estilos de foco |
+
+**Revisión visual** (capturas a 360×740 y 740×360, tema oscuro): Mis guiones, editar, categorías, cuenta, teleprompter y grabación. Sin elementos cortados; el menú se pliega a 360 px.
+
+**Comprobación manual** de RNF-INT-07: crear, renombrar y eliminar categoría y eliminar guion muestran «Creando…/Guardando…/Eliminando…» y después el resultado.
+
+| N.° | Defecto u observación | Estado |
+|---|---|---|
+| DF-03 | Texto blanco sobre el rojo de grabación: contraste 3,94:1 (< 4,5:1). Afectaba al indicador «GRABANDO» y al botón «Grabar» | ✅ Corregido: `--recording` pasa a `oklch(0.56 0.22 27)`, 5,2:1 con blanco y 3,8:1 sobre el fondo oscuro |
+| DF-04 | En pantallas estrechas el botón «Atajos» de la grabación no tenía nombre accesible (el texto se ocultaba con `hidden`) | ✅ Corregido: el texto queda solo para lectores de pantalla (`sr-only`) en móvil |
+| DF-05 | Eliminar un guion y crear, renombrar o eliminar una categoría no mostraban progreso ni resultado visibles (solo `aria-busy`) | ✅ Corregido: `OperationStatus` con estado en curso y resultado, anunciado a lectores de pantalla |
+| DF-06 | Móvil en horizontal: en la grabación el guion ocupaba solo la mitad de un área ya baja (≈ 1 línea) | ✅ Corregido: en pantallas de menos de 500 px de alto ocupa todo el alto |
+| DF-07 | Matriz de trazabilidad: en la iteración 3 la columna «Prueba (F5)» de 5 RNF tenía archivos de código en vez de pruebas | ✅ Corregido |
+| OB-02 | Con la cámara simulada de Chrome, en ≈ 1 de cada 3 repeticiones la cámara desaparece de la lista de dispositivos del navegador tras una grabación y no vuelve en al menos 20 s; la app muestra correctamente «No se encontró una cámara». No ocurrió en 45 ciclos sin la app. Se probó un reintento a los 500 ms y no ayudó, así que se retiró | Abierta: la prueba se reintenta con un navegador nuevo; comprobar con una cámara real en la Fase 5 |
+
+**No verificado:** RNF-INT-02 (prueba con 5 personas), RNF-INT-03 (inspección de coherencia visual por una persona), navegadores distintos de Chromium y móviles reales, lectores de pantalla reales (NVDA, VoiceOver), eliminar cuenta (se borraría el usuario de prueba).
+
 ## 4. Desviaciones respecto al diseño y decisiones de implementación
 
 | N.° | Tema | Diseño | Implementación | Motivo |
@@ -144,6 +169,7 @@ Código en `src/features/recording/`: `mime.ts` (formato, ADR-05), `file-name.ts
 | DV-11 | Montaje del teleprompter | — | Se monta solo en el navegador (`next/dynamic` sin SSR) | Lee las preferencias de `localStorage` al iniciar; así el HTML del servidor y el del cliente no difieren |
 | DV-12 | Atajos en la grabación | — | Se reutilizan los del teleprompter; Espacio pausa solo el texto, no la grabación | Cumple RF-GRA-06 (4): pausar el texto sin cortar el video. La grabación se pausa con su botón |
 | DV-13 | Compatibilidad en la ayuda | Tabla por navegador | Comprobación en vivo del navegador actual; la tabla por navegador se publicará tras la Fase 5 | Regla de no presentar datos no verificados |
+| DV-14 | Navegador de las pruebas E2E | Chromium de Playwright | Opción `E2E_CHANNEL=chrome` para usar el Chrome instalado | Evita descargar otro navegador en el equipo de desarrollo; en CI se puede usar el de Playwright |
 
 ## 5. Estado de la configuración externa
 
@@ -161,3 +187,4 @@ Código en `src/features/recording/`: `mime.ts` (formato, ADR-05), `file-name.ts
 | 0.2 | 2026-12-12 | Verificación contra Supabase DEV: RLS (11 pruebas) y prueba manual; DV-09, DV-10, DF-01, OB-01 |
 | 0.3 | 2026-12-12 | Iteración 2 (teleprompter): 55 pruebas unitarias nuevas, prueba manual, DF-02, DV-11 |
 | 0.4 | 2026-12-12 | Iteración 3 (grabación): 22 pruebas unitarias nuevas, prueba manual con cámara simulada, DV-12, DV-13 |
+| 0.5 | 2026-12-12 | Iteración 4: pruebas E2E de accesibilidad, responsive y teclado; DF-03 a DF-07, OB-02, DV-14 |

@@ -1,5 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Credenciales del usuario de prueba (archivo ignorado por git).
+try {
+  process.loadEnvFile(".env.test.local");
+} catch {
+  // Sin archivo: las pruebas que inician sesión avisarán.
+}
+
 /**
  * Pruebas E2E (Fase 5). Usan cámara y micrófono simulados en Chromium.
  * Requieren un .env.local apuntando al proyecto Supabase DEV/TEST (D-13).
@@ -19,6 +26,8 @@ export default defineConfig({
       name: "chromium",
       use: {
         ...devices["Desktop Chrome"],
+        // E2E_CHANNEL=chrome usa el Chrome instalado en lugar del de Playwright.
+        channel: process.env.E2E_CHANNEL || undefined,
         permissions: ["camera", "microphone"],
         launchOptions: {
           args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],

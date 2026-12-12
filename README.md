@@ -39,7 +39,7 @@ npm run dev                  # http://localhost:3000
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run test:coverage` | Cobertura de la lógica de dominio |
 | `npm run test:rls` | Pruebas de aislamiento (RLS) contra Supabase DEV/TEST; requiere `.env.local` |
-| `npm run test:e2e` | Pruebas E2E (Playwright; requiere Supabase DEV/TEST) |
+| `npm run test:e2e` | Pruebas E2E: accesibilidad, responsive, teclado y grabación (Playwright; requiere Supabase DEV/TEST y `.env.test.local`; con `E2E_CHANNEL=chrome` usa el Chrome instalado) |
 
 ## Variables de entorno
 

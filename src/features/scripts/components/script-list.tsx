@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { OperationStatus } from "@/components/layout/operation-status";
 import { deleteScript } from "../actions";
 import type { ScriptSummary } from "../types";
 
@@ -24,16 +25,20 @@ export function ScriptList({
   const router = useRouter();
   const [toDelete, setToDelete] = useState<ScriptSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const confirmDelete = () => {
     if (!toDelete) return;
     const id = toDelete.id;
+    const title = toDelete.title;
+    setDone(null);
     startTransition(async () => {
       const result = await deleteScript({ id });
       if (!result.ok) setError(result.message);
       else {
         setError(null);
+        setDone(`Se eliminó «${title}».`);
         router.refresh();
       }
       setToDelete(null);
@@ -43,7 +48,8 @@ export function ScriptList({
   return (
     <div className="space-y-3">
       {error && <Alert variant="destructive">{error}</Alert>}
-      <ul className="space-y-3" aria-busy={pending}>
+      <OperationStatus pending={pending} pendingLabel="Eliminando…" done={done} />
+      <ul className="space-y-3 transition-opacity aria-busy:opacity-60" aria-busy={pending}>
         {scripts.map((s) => (
           <li key={s.id}>
             <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">

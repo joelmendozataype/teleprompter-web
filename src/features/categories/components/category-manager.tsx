@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
+import { OperationStatus } from "@/components/layout/operation-status";
 import { createCategory, deleteCategory, renameCategory } from "../actions";
 import { CATEGORY_NAME_MAX } from "../schemas";
 import type { Category } from "../types";
@@ -20,6 +21,10 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const [toDelete, setToDelete] = useState<Category | null>(null);
   const [pending, startTransition] = useTransition();
+  const [status, setStatus] = useState<{ pending: string; done: string | null }>({
+    pending: "Guardando…",
+    done: null,
+  });
 
   const run = (
     fn: () => Promise<{
@@ -28,7 +33,9 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       fieldErrors?: Partial<Record<string, string>>;
     }>,
     after?: () => void,
-  ) =>
+    labels: { pending: string; done: string } = { pending: "Guardando…", done: "Guardado." },
+  ) => {
+    setStatus({ pending: labels.pending, done: null });
     startTransition(async () => {
       const r = await fn();
       if (!r.ok) {
@@ -37,8 +44,10 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
       }
       setError(null);
       after?.();
+      setStatus({ pending: labels.pending, done: labels.done });
       router.refresh();
     });
+  };
 
   return (
     <div className="space-y-4">
@@ -49,6 +58,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
           run(
             () => createCategory({ name }),
             () => setName(""),
+            { pending: "Creando…", done: `Se creó la categoría «${name.trim()}».` },
           );
         }}
       >
@@ -67,11 +77,12 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         </Button>
       </form>
       {error && <Alert variant="destructive">{error}</Alert>}
+      <OperationStatus pending={pending} pendingLabel={status.pending} done={status.done} />
 
       {categories.length === 0 ? (
         <p className="text-sm text-muted-foreground">Aún no tienes categorías.</p>
       ) : (
-        <ul className="space-y-2" aria-busy={pending}>
+        <ul className="space-y-2 transition-opacity aria-busy:opacity-60" aria-busy={pending}>
           {categories.map((c) => (
             <li key={c.id}>
               <Card className="flex items-center gap-2 p-3">
@@ -83,6 +94,7 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
                       run(
                         () => renameCategory({ id: c.id, name: editing.name }),
                         () => setEditing(null),
+                        { pending: "Guardando…", done: "Se cambió el nombre de la categoría." },
                       );
                     }}
                   >
@@ -171,8 +183,13 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
         confirmLabel="Eliminar categoría"
         onConfirm={() => {
           const id = toDelete?.id;
+          const catName = toDelete?.name ?? "";
           setToDelete(null);
-          if (id) run(() => deleteCategory({ id }));
+          if (id)
+            run(() => deleteCategory({ id }), undefined, {
+              pending: "Eliminando…",
+              done: `Se eliminó la categoría «${catName}».`,
+            });
         }}
       />
     </div>
