@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fase | 6 — Despliegue (transición e instalación, NTP-ISO/IEC 12207:2016) |
-| Versión | 0.1 (borrador para revisión) |
+| Versión | 0.2 (aprobado el 2026-12-12) |
 | Fecha | 2026-12-12 |
 | Documentos relacionados | [Documento de inicio §9](../fase-1/01-documento-inicio-proyecto.md) · [Arquitectura §7](../fase-3/01-arquitectura.md) · [Diseño de seguridad §5](../fase-3/04-diseno-seguridad.md) · [Informe de pruebas F5](../fase-5/03-informe-resultados.md) |
 
@@ -37,6 +37,8 @@ Entregables (documento de inicio, fase 6):
 | D-17 | Nombre del proyecto en Vercel (define la URL) | `teleprompter-web` → `teleprompter-web.vercel.app` si está libre | Coincide con el repositorio |
 | D-18 | Cómo llega el código a `main` | Una *pull request* de `feat/fase-6` (contiene las iteraciones 1–4 y las Fases 5 y 6) a `main`, con CI en verde; avance rápido, porque el historial es lineal | `main` es la rama de producción; la PR deja el registro de la integración |
 | D-19 | Correo remitente de Brevo | Un correo tuyo que puedas verificar (Brevo envía un código) | D-10; sin dominio propio. Riesgo de spam ya aceptado en la Fase 3 |
+
+**Decisiones tomadas (2026-12-12):** plan aprobado por el responsable. **D-16 → São Paulo:** `gru1` aparece en *Function Region* del proyecto de Vercel; se fija en `vercel.json` (`"regions": ["gru1"]`) y Supabase PROD se crea en `sa-east-1`. **D-17** `teleprompter-web`. **D-18** PR #1 fusionada por avance rápido. D-19 se concreta al crear la cuenta de Brevo.
 
 ## 4. Pasos
 
@@ -91,3 +93,4 @@ Las pruebas E2E automáticas **no** se ejecutan contra PROD (crean y borran usua
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 0.1 | 2026-12-12 | Primera versión |
+| 0.2 | 2026-12-12 | Plan aprobado; D-16 (São Paulo), D-17 y D-18 registradas; `vercel.json` con la región |
