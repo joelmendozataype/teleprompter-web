@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { RecordingLoader } from "@/features/recording/components/recording-loader";
-import { loadScriptOr404 } from "../load-script";
+import { loadScriptOr404 } from "@/features/scripts/load-script";
 
 export const metadata: Metadata = { title: "Grabar" };
 

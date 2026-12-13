@@ -1,10 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Credenciales del usuario de prueba (archivo ignorado por git).
-try {
-  process.loadEnvFile(".env.test.local");
-} catch {
-  // Sin archivo: las pruebas que inician sesión avisarán.
+// Variables de Supabase DEV/TEST y credenciales del usuario de prueba (archivos ignorados por git).
+// Solo las lee el proceso de las pruebas; las que crean usuarios temporales usan la clave secreta.
+for (const file of [".env.local", ".env.test.local"]) {
+  try {
+    process.loadEnvFile(file);
+  } catch {
+    // Sin archivo: las pruebas que lo necesitan avisarán.
+  }
 }
 
 /**

@@ -73,18 +73,22 @@ export default async function ScriptsPage({
           },
         ]}
       />
-      {scripts.data.length === 0 ? (
-        <Card className="flex flex-col items-center gap-3 p-10 text-center">
-          <p className="font-medium">
-            {filter.kind === "all" ? "Aún no tienes guiones." : "No hay guiones en esta categoría."}
-          </p>
-          <Button asChild>
-            <Link href="/guiones/nuevo">Crear guion</Link>
-          </Button>
-        </Card>
-      ) : (
-        <ScriptList scripts={scripts.data} categoryNames={categoryNames} />
-      )}
+      <ScriptList
+        scripts={scripts.data}
+        categoryNames={categoryNames}
+        empty={
+          <Card className="flex flex-col items-center gap-3 p-10 text-center">
+            <p className="font-medium">
+              {filter.kind === "all"
+                ? "Aún no tienes guiones."
+                : "No hay guiones en esta categoría."}
+            </p>
+            <Button asChild>
+              <Link href="/guiones/nuevo">Crear guion</Link>
+            </Button>
+          </Card>
+        }
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TeleprompterLoader } from "@/features/teleprompter/components/teleprompter-loader";
-import { loadScriptOr404 } from "../load-script";
+import { loadScriptOr404 } from "@/features/scripts/load-script";
 
 export const metadata: Metadata = { title: "Teleprompter" };
 

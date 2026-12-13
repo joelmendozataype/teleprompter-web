@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { FormField, describedBy } from "@/components/layout/form-field";
 import { useUnsavedGuard } from "@/components/layout/use-unsaved-guard";
+import { callAction } from "@/lib/call-action";
 import { countChars, countWords } from "@/lib/text";
 import type { FieldErrors } from "@/lib/result";
 import { toFieldErrors } from "@/lib/validation";
@@ -33,15 +34,18 @@ const LEAVE_MESSAGE =
 export function ScriptEditor({
   script,
   categories,
+  justCreated = false,
 }: {
   script: Script | null;
   categories: { id: string; name: string }[];
+  /** Se acaba de crear (RNF-INT-07): el indicador empieza en «Guardado». */
+  justCreated?: boolean;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(script?.title ?? "");
   const [content, setContent] = useState(script?.content ?? "");
   const [categoryId, setCategoryId] = useState<string>(script?.categoryId ?? "");
-  const [saveState, setSaveState] = useState<SaveState>("clean");
+  const [saveState, setSaveState] = useState<SaveState>(justCreated ? "saved" : "clean");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -56,6 +60,11 @@ export function ScriptEditor({
 
   const markDirty = () => setSaveState("dirty");
 
+  // Quita «?guardado=1» de la dirección para que al recargar no vuelva a decir «Guardado».
+  useEffect(() => {
+    if (justCreated) window.history.replaceState(null, "", window.location.pathname);
+  }, [justCreated]);
+
   const save = useCallback(() => {
     const input = { id: script?.id, title, content, categoryId: categoryId || null };
     const parsed = scriptInputSchema.safeParse(input);
@@ -67,7 +76,7 @@ export function ScriptEditor({
     setFormError(null);
     setSaveState("saving");
     startTransition(async () => {
-      const result = await saveScript(input);
+      const result = await callAction(() => saveScript(input));
       if (!result.ok) {
         // RNF-FIA-01: el texto se conserva en el editor
         setSaveState("dirty");
@@ -75,9 +84,14 @@ export function ScriptEditor({
         setFormError(result.message);
         return;
       }
+      if (!script) {
+        // Guion nuevo: se sigue en «Guardando…» (botón desactivado) hasta abrir su página;
+        // si no, otro «Guardar» en ese intervalo crearía un duplicado.
+        router.replace(`/guiones/${result.data.id}?guardado=1`);
+        return;
+      }
       setSaveState("saved");
-      if (!script) router.replace(`/guiones/${result.data.id}`);
-      else router.refresh();
+      router.refresh();
     });
   }, [script, title, content, categoryId, router]);
 

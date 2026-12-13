@@ -45,6 +45,8 @@ export function useRecording(title: string, sync: RecordingSync) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [output, setOutput] = useState<RecordingOutput | null>(null);
   const [downloaded, setDownloaded] = useState(false);
+  /** RNF-FIA-02: la grabación terminó por un fallo y no por «Detener». */
+  const [interrupted, setInterrupted] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
 
   const recorderRef = useRef<RecorderService | null>(null);
@@ -108,7 +110,7 @@ export function useRecording(title: string, sync: RecordingSync) {
   }, [releaseCamera]);
 
   const finish = useCallback(
-    async (rec: RecorderService) => {
+    async (rec: RecorderService, failed = false) => {
       const result = await rec.stop();
       recorderRef.current = null;
       syncRef.current.onStop();
@@ -126,6 +128,7 @@ export function useRecording(title: string, sync: RecordingSync) {
         format: mime?.label ?? "WebM",
       });
       setDownloaded(false);
+      setInterrupted(failed);
       setPhase("review");
     },
     [mime, title],
@@ -136,9 +139,12 @@ export function useRecording(title: string, sync: RecordingSync) {
     const s = streamRef.current;
     if (!s || !mime || recorderRef.current) return;
     const rec = new RecorderService(s, mime.mimeType);
+    // RNF-FIA-02: ante un fallo se detiene la grabación (por si el navegador no lo hizo) y se avisa.
+    // Si llegó algún fragmento, se puede revisar y descargar lo grabado hasta ese momento.
     rec.onError(() => {
-      if (rec.hasData) void finish(rec);
+      if (rec.hasData) void finish(rec, true);
       else {
+        void rec.stop();
         recorderRef.current = null;
         syncRef.current.onStop();
         setPhase("recordingError");
@@ -177,6 +183,7 @@ export function useRecording(title: string, sync: RecordingSync) {
     urlRef.current = null;
     setOutput(null);
     setDownloaded(false);
+    setInterrupted(false);
   }, []);
 
   /** «Grabar de nuevo»: vuelve a la vista previa con la cámara activa. */
@@ -205,6 +212,7 @@ export function useRecording(title: string, sync: RecordingSync) {
     stream,
     output,
     downloaded,
+    interrupted,
     elapsedMs,
     cameraActive: stream !== null,
     /** Hay un video que se perdería al salir (RF-GRA-11). */

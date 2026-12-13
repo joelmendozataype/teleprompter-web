@@ -9,6 +9,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { OperationStatus } from "@/components/layout/operation-status";
+import { callAction } from "@/lib/call-action";
+import type { Result } from "@/lib/result";
 import { createCategory, deleteCategory, renameCategory } from "../actions";
 import { CATEGORY_NAME_MAX } from "../schemas";
 import type { Category } from "../types";
@@ -27,19 +29,15 @@ export function CategoryManager({ categories }: { categories: Category[] }) {
   });
 
   const run = (
-    fn: () => Promise<{
-      ok: boolean;
-      message?: string;
-      fieldErrors?: Partial<Record<string, string>>;
-    }>,
+    fn: () => Promise<Result<unknown>>,
     after?: () => void,
     labels: { pending: string; done: string } = { pending: "Guardando…", done: "Guardado." },
   ) => {
     setStatus({ pending: labels.pending, done: null });
     startTransition(async () => {
-      const r = await fn();
+      const r = await callAction(fn);
       if (!r.ok) {
-        setError(r.fieldErrors?.name ?? r.message ?? null);
+        setError(r.fieldErrors?.name ?? r.message);
         return;
       }
       setError(null);

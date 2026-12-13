@@ -23,7 +23,10 @@ export function useUnsavedGuard(active: boolean, message: string) {
         return;
       const anchor = (e.target as Element | null)?.closest?.("a[href]");
       if (!(anchor instanceof HTMLAnchorElement) || anchor.target === "_blank") return;
+      // Descargas (p. ej., el video en un enlace blob:) no abandonan la página: sin aviso.
+      if (anchor.hasAttribute("download")) return;
       const url = new URL(anchor.href, window.location.href);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return;
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname && url.search === window.location.search)
         return;

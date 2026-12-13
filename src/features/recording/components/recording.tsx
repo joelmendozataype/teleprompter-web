@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { useUnsavedGuard } from "@/components/layout/use-unsaved-guard";
+import { messageFor } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { ReaderControls } from "@/features/teleprompter/components/reader-controls";
 import { ShortcutsDialog } from "@/features/teleprompter/components/shortcuts-dialog";
@@ -194,6 +195,14 @@ export function Recording({
 
         {rec.phase === "review" && rec.output && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 overflow-y-auto p-4">
+            {rec.interrupted && (
+              <p
+                role="alert"
+                className="max-w-md rounded-md border border-amber-400/60 bg-amber-950/60 px-3 py-2 text-center text-sm text-amber-100"
+              >
+                {messageFor("REC_FAILED")}
+              </p>
+            )}
             {/* RF-GRA-07 */}
             <video
               src={rec.output.url}

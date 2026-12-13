@@ -39,7 +39,8 @@ npm run dev                  # http://localhost:3000
 | `npm test` | Pruebas unitarias (Vitest) |
 | `npm run test:coverage` | Cobertura de la lógica de dominio |
 | `npm run test:rls` | Pruebas de aislamiento (RLS) contra Supabase DEV/TEST; requiere `.env.local` |
-| `npm run test:e2e` | Pruebas E2E: accesibilidad, responsive, teclado y grabación (Playwright; requiere Supabase DEV/TEST y `.env.test.local`; con `E2E_CHANNEL=chrome` usa el Chrome instalado) |
+| `npm run test:e2e` | Pruebas E2E de la Fase 5: cuenta, guiones, teleprompter, grabación, fiabilidad y seguridad, accesibilidad, responsive y teclado (Playwright; requiere Supabase DEV/TEST, `.env.test.local` y la `SUPABASE_SECRET_KEY` de `.env.local`, que usa el proceso de pruebas (nunca el navegador) para crear usuarios temporales; con `E2E_CHANNEL=chrome` o `msedge` usa el navegador instalado). CP-80 corta la red: ejecútalo con `--workers=1` |
+| `PERF=1 E2E_BASE_URL=http://127.0.0.1:3100 npx playwright test tests/e2e/perf.spec.ts --workers=1` | Mediciones de rendimiento contra `next build && next start -p 3100 -H 127.0.0.1` (CP-70 dura 30 min; `PERF_REC_MIN` lo acorta) |
 
 ## Variables de entorno
 

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { Circle, Pencil, Play, Trash2 } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/layout/confirm-dialog";
 import { OperationStatus } from "@/components/layout/operation-status";
+import { callAction } from "@/lib/call-action";
 import { deleteScript } from "../actions";
 import type { ScriptSummary } from "../types";
 
@@ -18,9 +19,12 @@ const dateFmt = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyl
 export function ScriptList({
   scripts,
   categoryNames,
+  empty,
 }: {
   scripts: ScriptSummary[];
   categoryNames: Record<string, string>;
+  /** Estado vacío (RF-GUI-05). Se pinta aquí para que el aviso de la última eliminación se vea. */
+  empty: ReactNode;
 }) {
   const router = useRouter();
   const [toDelete, setToDelete] = useState<ScriptSummary | null>(null);
@@ -34,7 +38,7 @@ export function ScriptList({
     const title = toDelete.title;
     setDone(null);
     startTransition(async () => {
-      const result = await deleteScript({ id });
+      const result = await callAction(() => deleteScript({ id }));
       if (!result.ok) setError(result.message);
       else {
         setError(null);
@@ -49,6 +53,7 @@ export function ScriptList({
     <div className="space-y-3">
       {error && <Alert variant="destructive">{error}</Alert>}
       <OperationStatus pending={pending} pendingLabel="Eliminando…" done={done} />
+      {scripts.length === 0 && empty}
       <ul className="space-y-3 transition-opacity aria-busy:opacity-60" aria-busy={pending}>
         {scripts.map((s) => (
           <li key={s.id}>
