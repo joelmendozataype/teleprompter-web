@@ -47,6 +47,23 @@ export async function createAccount(): Promise<Account> {
   return { id: data.user.id, email, password, db };
 }
 
+/**
+ * Genera el mismo token que Supabase pondría en el correo (plantillas de
+ * supabase/templates), sin enviarlo. Para «signup» crea el usuario sin confirmar.
+ */
+export async function emailLinkToken(
+  type: "signup" | "recovery",
+  email: string,
+  password: string,
+): Promise<{ tokenHash: string; userId: string }> {
+  const { data, error } =
+    type === "signup"
+      ? await admin().auth.admin.generateLink({ type, email, password })
+      : await admin().auth.admin.generateLink({ type, email });
+  if (error || !data.user) throw error ?? new Error("No se generó el enlace");
+  return { tokenHash: data.properties.hashed_token, userId: data.user.id };
+}
+
 export async function deleteAccount(id: string) {
   await admin().auth.admin.deleteUser(id);
 }

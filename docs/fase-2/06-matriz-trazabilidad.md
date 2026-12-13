@@ -75,10 +75,10 @@ Comprueba que **cada funcionalidad pedida tiene al menos un requisito** y que no
 
 | RF | Prior. | HU | CU | Diseño (F3) | Código (F4) | Prueba (F5) |
 |---|---|---|---|---|---|---|
-| RF-AUT-01 | E | HU-01 | CU-01 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `sign-up-form.tsx`, `auth/actions.ts`, `auth/schemas.ts` | CP-01 ⏳, CP-02 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
+| RF-AUT-01 | E | HU-01 | CU-01 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `sign-up-form.tsx`, `auth/actions.ts`, `auth/schemas.ts` | CP-01 ⚠️, CP-02 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RF-AUT-02 | E | HU-02 | CU-02 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `sign-in-form.tsx`, `auth/actions.ts` | CP-03 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RF-AUT-03 | E | HU-02 | CU-03 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `auth/actions.ts` (`signOut`), `cuenta/page.tsx` | CP-04 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
-| RF-AUT-04 | I | HU-03 | CU-04 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `reset-request-form.tsx`, `update-password-form.tsx`, `app/auth/confirm/route.ts` | CP-05 ✅, CP-06 ⏳ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
+| RF-AUT-04 | I | HU-03 | CU-04 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `reset-request-form.tsx`, `update-password-form.tsx`, `app/auth/confirm/route.ts` | CP-05 ✅, CP-06 ⚠️ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RF-AUT-05 | E | HU-02 | CU-02 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `src/proxy.ts`, `lib/supabase/proxy.ts`, `(app)/layout.tsx`, `(lectura)/layout.tsx` | CP-07 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RF-AUT-06 | I | HU-04 | CU-05 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `account/actions.ts`, `delete-account-form.tsx` | CP-08 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RF-GUI-01 | E | HU-05 | CU-06 | [F3-03 §8](../fase-3/03-diseno-detallado.md) | `script-editor.tsx`, `scripts/actions.ts`, `scripts/schemas.ts`, `scripts/repository.ts` | CP-10 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
@@ -147,7 +147,7 @@ Comprueba que **cada funcionalidad pedida tiene al menos un requisito** y que no
 | RNF-INT-07 | Capacidad de interacción | I | Todos | F3-05 prototipos, F3-03 §6.6 | CP-65 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RNF-FIA-01 | Fiabilidad | P | RF-GUI-04 | F3-03 §4.1, §5.2, §6.6 | CP-80 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RNF-FIA-02 | Fiabilidad | P | RF-GRA-03 | F3-03 §4.1, §5.2, §6.6 | CP-52 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
-| RNF-FIA-03 | Fiabilidad | P | RF-AUT-*, RF-GUI-* | F3-03 §4.1, §5.2, §6.6 | CP-81 ⏳ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
+| RNF-FIA-03 | Fiabilidad | P | RF-AUT-*, RF-GUI-* | F3-03 §4.1, §5.2, §6.6 | CP-81 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RNF-FIA-04 | Fiabilidad | P | Todos | F3-03 §4.1, §5.2, §6.6 | CP-82 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RNF-SEG-01 | Seguridad | I, A | — | F3-04 seguridad, F3-02 §2 (RLS) | CP-90 ⏳ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |
 | RNF-SEG-02 | Seguridad | P, I | RN-01, RF-GUI-* | F3-04 seguridad, F3-02 §2 (RLS) | CP-83 ✅ ([F5-03 §3](../fase-5/03-informe-resultados.md)) |

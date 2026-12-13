@@ -1,4 +1,13 @@
-import { addCategory, addScript, expect, signInAs, test } from "./fixtures";
+import { randomUUID } from "node:crypto";
+import {
+  addCategory,
+  addScript,
+  deleteAccount,
+  emailLinkToken,
+  expect,
+  signInAs,
+  test,
+} from "./fixtures";
 
 /** Fase 5 · Autenticación y cuenta: CP-02, CP-03, CP-04, CP-05, CP-07, CP-08. */
 
@@ -134,4 +143,54 @@ test("CP-08 · eliminar la cuenta pide la palabra clave y borra todos los datos"
   await page.getByLabel("Contraseña", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByText("Correo o contraseña incorrectos.")).toBeVisible();
+});
+
+// CP-01 y CP-06 sin envío de correo: se usa el mismo token que llevaría el enlace de las
+// plantillas (supabase/templates). La entrega del correo se prueba con Brevo (Fase 6).
+test("CP-01 (enlace) · el enlace de confirmación activa la cuenta y entra", async ({ page }) => {
+  const email = `e2e-${randomUUID()}@example.test`;
+  const password = `Prueba${randomUUID().slice(0, 8)}1`;
+  const { tokenHash, userId } = await emailLinkToken("signup", email, password);
+  try {
+    // Sin confirmar no se puede entrar
+    await page.goto("/iniciar-sesion");
+    await page.getByLabel("Correo electrónico").fill(email);
+    await page.getByLabel("Contraseña", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /confirm/i })).toBeVisible();
+
+    await page.goto(`/auth/confirm?token_hash=${tokenHash}&type=email&next=/guiones`);
+    await expect(page).toHaveURL(/\/guiones$/);
+    await expect(page.getByRole("heading", { name: "Mis guiones" })).toBeVisible();
+
+    // El enlace es de un solo uso
+    await page.context().clearCookies();
+    await page.goto(`/auth/confirm?token_hash=${tokenHash}&type=email&next=/guiones`);
+    await expect(page).toHaveURL(/\/iniciar-sesion\?error=enlace/);
+  } finally {
+    await deleteAccount(userId);
+  }
+});
+
+test("CP-06 (enlace) · el enlace de recuperación permite crear una contraseña nueva", async ({
+  page,
+  account,
+}) => {
+  const { tokenHash } = await emailLinkToken("recovery", account.email, account.password);
+  await page.goto(`/auth/confirm?token_hash=${tokenHash}&type=recovery`);
+  await expect(page).toHaveURL(/\/nueva-contrasena$/);
+  const nueva = `Nueva${randomUUID().slice(0, 8)}2`;
+  await page.getByLabel("Nueva contraseña").fill(nueva);
+  await page.getByLabel("Repetir contraseña").fill(nueva);
+  await page.getByRole("button", { name: "Guardar contraseña" }).click();
+  await expect(page).toHaveURL(/\/guiones\?contrasena=actualizada|\/guiones$/);
+
+  await page.context().clearCookies();
+  await signInAs(page, { email: account.email, password: nueva });
+  await page.context().clearCookies();
+  await page.goto("/iniciar-sesion");
+  await page.getByLabel("Correo electrónico").fill(account.email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(account.password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /incorrect/i })).toBeVisible();
 });

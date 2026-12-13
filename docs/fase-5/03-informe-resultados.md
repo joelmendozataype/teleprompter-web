@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Fase | 5 — Pruebas (verificación y validación) |
-| Versión | 0.1 (borrador para revisión) |
+| Versión | 0.2 (aprobada el 2026-12-12; actualizada en la Fase 6) |
 | Fecha | 2026-12-12 |
 | Documentos relacionados | [Plan y casos de prueba](01-plan-pruebas.md) · [Guía de pruebas manuales](02-guia-pruebas-manuales.md) · [Registro de implementación](../fase-4/01-registro-implementacion.md) · [Matriz de trazabilidad](../fase-2/06-matriz-trazabilidad.md) |
 | Rama | `feat/fase-5` (sobre `feat/iteracion-4`) |
@@ -25,10 +25,10 @@ Este informe recoge **solo pruebas ejecutadas** y su resultado real. Lo que no s
 
 | Resultado | Casos |
 |---|---|
-| ✅ Superada | 57 |
-| ⚠️ Superada en parte (el resto, pendiente) | 8 |
+| ✅ Superada | 58 |
+| ⚠️ Superada en parte (el resto, pendiente) | 10 |
 | ❌ No superada | 1 (CP-69) |
-| ⏳ Pendiente (USR, Fase 6 o sin ejecutar) | 10 |
+| ⏳ Pendiente (USR o Fase 6) | 7 |
 | **Total del plan** | **76** |
 
 | Suite | Resultado |
@@ -36,7 +36,7 @@ Este informe recoge **solo pruebas ejecutadas** y su resultado real. Lo que no s
 | Unitarias (`npm test`) | 129/129 (10 archivos) |
 | Cobertura de líneas (módulos de lógica) | 88,34 % (273/309) |
 | RLS (`npm run test:rls`) | 11/11 |
-| E2E Chrome: `auth`, `scripts`, `teleprompter`, `recording`, `reliability-security` | 6 + 8 + 6 + 5 + 3, todas superadas (las de grabación con reintento, OB-02) |
+| E2E Chrome: `auth`, `scripts`, `teleprompter`, `recording`, `reliability-security` | 6 + 8 + 6 + 5 + 3, todas superadas (las de grabación con reintento, OB-02); en la v0.2, +2 de `auth` (enlaces de correo) |
 | E2E Chrome: `a11y-responsive`, `keyboard` (repetidas tras mover rutas) | 9/9 |
 | E2E Edge: las 5 suites funcionales | 28/28 (1 superada en el reintento, OB-05) |
 | Mediciones (`perf.spec.ts`, `PERF=1`) | CP-67, CP-70 y CP-71 dentro del objetivo; CP-69 fuera (DF-15) |
@@ -50,12 +50,12 @@ Métodos: UN unitaria · RLS · E2E · MED medición · INS inspección · MAN m
 
 | Caso | Resultado | Evidencia |
 |---|---|---|
-| CP-01 | ⏳ Pendiente (bloqueada: SMTP, Fase 6) | Guía §8 |
+| CP-01 | ⚠️ En parte | Enlace de confirmación (`auth.spec.ts`, «CP-01 (enlace)»): con el mismo `token_hash` que lleva la plantilla, la cuenta se activa, entra en «Mis guiones» y el enlace no se puede reutilizar; sin confirmar no se puede entrar. Falta la entrega del correo por Brevo (Guía §8) |
 | CP-02 | ✅ | `auth.spec.ts` |
 | CP-03 | ✅ | `auth.spec.ts` |
 | CP-04 | ✅ | `auth.spec.ts` |
 | CP-05 | ✅ | `auth.spec.ts` |
-| CP-06 | ⏳ Pendiente (bloqueada: SMTP, Fase 6) | Guía §8 |
+| CP-06 | ⚠️ En parte | Enlace de recuperación (`auth.spec.ts`, «CP-06 (enlace)»): lleva a «Nueva contraseña»; se entra con la nueva y la anterior se rechaza. Falta la entrega del correo por Brevo (Guía §8) |
 | CP-07 | ✅ | `auth.spec.ts`; además, `/guiones/<id>/leer` sin sesión responde 307 a `/iniciar-sesion?next=…` tras mover la ruta |
 | CP-08 | ✅ | `auth.spec.ts`: palabra incorrecta rechazada; con «ELIMINAR» se borra, no quedan filas y no se puede entrar |
 
@@ -125,7 +125,7 @@ Métodos: UN unitaria · RLS · E2E · MED medición · INS inspección · MAN m
 | Caso | Resultado | Evidencia |
 |---|---|---|
 | CP-80 | ✅ | `reliability-security.spec.ts` (tras corregir DF-13): sin red → aviso de conexión, el texto se conserva, «Cambios sin guardar»; al volver la red, reintento guardado. Ejecutar con `--workers=1` (OB-04) |
-| CP-81 | ⏳ Pendiente (sin ejecutar) | Necesita un servidor apuntando a un Supabase inaccesible; se hará con una compilación de prueba en la Fase 6 |
+| CP-81 | ✅ | Ejecutada al inicio de la Fase 6: compilación de producción con `NEXT_PUBLIC_SUPABASE_URL` hacia un puerto que rechaza conexiones. Las páginas públicas cargan (≤ 0,6 s), las protegidas redirigen a iniciar sesión, el inicio de sesión muestra «No pudimos conectar con el servidor…» en 0,2 s y no hay errores de JavaScript. No se probó un servidor que acepte la conexión y no responda |
 | CP-82 | ✅ | Ruta y guion inexistentes: pantalla en español con enlace de vuelta, sin trazas. Error no controlado: se vio «Algo salió mal» + «Reintentar», sin trazas, al reproducir DF-13 |
 | CP-83 | ✅ | RLS 11/11 |
 | CP-84 | ✅ | RLS (restricciones de la base) + unitarias de esquemas |
@@ -198,7 +198,7 @@ Numeración continua con el [registro de la Fase 4](../fase-4/01-registro-implem
 
 ## 8. Conclusión de V&V
 
-- **Verificación:** todas las pruebas automatizables ejecutadas, salvo CP-81, se superan tras corregir 7 defectos de la aplicación (DF-08 a DF-14). Queda abierto **DF-15** (RNF-REN-03) para medirlo en producción.
+- **Verificación:** todas las pruebas automatizables (CP-81 incluida, desde la versión 0.2) se superan tras corregir 7 defectos de la aplicación (DF-08 a DF-14). Queda abierto **DF-15** (RNF-REN-03) para medirlo en producción.
 - **Validación:** pendiente. Faltan las pruebas USR (otros navegadores, móvil, cámara real, usabilidad con 5 personas) y las que dependen de producción (correo, HTTPS, LCP).
 - **Criterio de salida del plan:** **no se cumple todavía**. Hay un caso no superado y pruebas pendientes. Lo que falta se cierra en la Fase 6 y con la guía manual.
 
@@ -207,3 +207,4 @@ Numeración continua con el [registro de la Fase 4](../fase-4/01-registro-implem
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 0.1 | 2026-12-12 | Primera versión |
+| 0.2 | 2026-12-12 | Fase 6: CP-81 ejecutada; enlaces de CP-01 y CP-06 verificados con `token_hash` (plantillas de `supabase/templates`) |
